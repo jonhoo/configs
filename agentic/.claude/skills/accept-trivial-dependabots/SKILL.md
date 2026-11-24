@@ -15,7 +15,8 @@ Ignore the following projects as they are not actively maintained:
 - msql-srv
 - griddle
 - rust-imap
-
+- cargo-index-transit
+- buzz
 
 For each project, pick one of those PRs where all CI jobs pass (there
 must be at least one CI job) and start a sub-agent for it. That agent
