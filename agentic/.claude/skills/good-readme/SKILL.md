@@ -89,3 +89,10 @@ Highly developer-focused text, like testing strategy, should go a
 CONTRIBUTING file, not in the README, although the README should point
 potential contributors at CONTRIBUTING. Neither the README nor
 CONTRIBUTING should mention gitignore'd files.
+
+Finally: README files tend to grow over time; as new features or
+use-cases are added, it's easy to add just one more sentence. But this
+leads to a README that is eventually no longer that useful to users. So,
+READMEs must be pruned regularly as well to ensure that the whole still
+surfaces only what is vital to (prospective) users as outlined in this
+document so far.
