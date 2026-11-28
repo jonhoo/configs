@@ -1,0 +1,30 @@
+--- a/ucm2/HDA/HiFi-mic.conf
++++ b/ucm2/HDA/HiFi-mic.conf
+@@ -316,6 +316,27 @@
+ 	}
+ }
+ 
++# Local change: never switch to the combo-jack headset mic automatically.
++# Give it a lower priority than every other mic (the lowest is 100), so any
++# card profile that uses it ranks below its internal-mic counterpart. It can
++# still be selected manually.
++If.lowhs1 {
++	Condition { Type String String1 "${var:DeviceMic}" String2 "Headset" }
++	True.Define.DeviceMicPriority 50
++}
++If.lowhs2 {
++	Condition { Type String String1 "${var:DeviceMic2}" String2 "Headset" }
++	True.Define.DeviceMic2Priority 50
++}
++If.lowhs3 {
++	Condition { Type String String1 "${var:DeviceMic3}" String2 "Headset" }
++	True.Define.DeviceMic3Priority 50
++}
++If.lowhs4 {
++	Condition { Type String String1 "${var:DeviceMic4}" String2 "Headset" }
++	True.Define.DeviceMic4Priority 50
++}
++
+ # Macro HDACaptureDevice - Create the SectionDevice for HDA inputs
+ #
+ # Arguments:

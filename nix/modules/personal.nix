@@ -83,6 +83,19 @@
       enable = true;
       pulse.enable = true;
     };
+    # PipeWire's X11 bell module connects to Xwayland, which sway starts and
+    # stops on demand. When the last X11 client (e.g., Signal) exits, the
+    # module's X11 I/O error handler segfaults the entire PipeWire daemon
+    # (`x11_io_error_exit_handler` -> `loop_destroy_source`, seen with
+    # PipeWire 1.6.6). Running apps keep talking to the dead instance and
+    # lose their audio devices until they're restarted. We don't use X11
+    # bells anyway, so just don't load the module.
+    # TODO: re-check whether this is still needed after PipeWire upgrades.
+    services.pipewire.extraConfig.pipewire."10-no-x11-bell" = {
+      "context.properties" = {
+        "module.x11.bell" = false;
+      };
+    };
     services.pipewire.wireplumber.extraConfig."10-bluez" = {
       "monitor.bluez.properties" = {
         "bluez5.enable-hw-volume" = false;
