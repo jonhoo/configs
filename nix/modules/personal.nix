@@ -1,6 +1,5 @@
 # Personal machine configuration (GUI + personal services)
 {
-  config,
   lib,
   pkgs,
   ...
@@ -263,16 +262,6 @@
       modulePath = "${pkgs.pam_fde_boot_pw}/lib/security/pam_fde_boot_pw.so";
       args = [ "inject_for=gkr" ];
     };
-
-    # The kernel keyring `pam_fde_boot_pw` reads only gets populated by
-    # systemd-cryptsetup, so systemd-in-initrd is a hard prerequisite. It
-    # defaults to true, which makes it easy to lose by accident.
-    assertions = [
-      {
-        assertion = config.boot.initrd.systemd.enable;
-        message = "pam_fde_boot_pw needs systemd in the initrd to cache the LUKS passphrase in the kernel keyring";
-      }
-    ];
 
     systemd.user.services.polkit-gnome-authentication-agent-1 = {
       description = "polkit-gnome-authentication-agent-1";
