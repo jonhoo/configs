@@ -1,5 +1,6 @@
 # Personal machine configuration (GUI + personal services)
 {
+  config,
   lib,
   pkgs,
   ...
@@ -209,7 +210,10 @@
     services.gnome.gnome-keyring.enable = true;
     security.polkit.enable = true;
     security.pam.services = {
-      greetd.enableGnomeKeyring = true;
+      # `greetd.enableGnomeKeyring` is intentionally absent: the greetd module
+      # disables the default PAM rules that option controls, and includes the
+      # `login` stack instead. `services.gnome.gnome-keyring` already enables
+      # the keyring for `login`.
       swaylock.enableGnomeKeyring = true;
 
       # If using a display manager such as GDM
@@ -220,11 +224,11 @@
     # Auto-unlocking the login keyring under greetd autologin
     # ==========================================================================
     #
-    # `enableGnomeKeyring` above wires `pam_gnome_keyring` into both the auth
-    # and session phases of the greetd PAM stack, which is all a *normal* login
-    # needs: the auth phase stashes the password you typed, and the session
-    # phase hands it to gnome-keyring-daemon, which creates the `login` keyring
-    # on first use and unlocks it thereafter.
+    # `services.gnome.gnome-keyring` above wires `pam_gnome_keyring` into both the
+    # auth and session phases of the `login` PAM stack, which greetd's own stack
+    # includes. That is all a *normal* login needs: the auth phase stashes the
+    # password you typed, and the session phase hands it to gnome-keyring-daemon,
+    # which creates the `login` keyring on first use and unlocks it thereafter.
     #
     # That falls apart under `services.greetd.settings.initial_session`
     # (autologin, below): greetd skips PAM's auth phase entirely, because there
@@ -255,9 +259,14 @@
     # session-phase, i.e. it has to do what this module does. Revisit if
     # `security.pam.services.<name>` ever grows a session-phase key injector.
     security.pam.services.greetd.rules.session.fde_boot_pw = {
-      # Must precede `pam_gnome_keyring` (order 12600), which consumes the item
-      # this module sets.
-      order = 12500;
+      # Must precede `pam_gnome_keyring`, which consumes the item this module
+      # sets. That rule is not in greetd's own stack: the NixOS greetd module
+      # just includes the `login` stack wholesale, `pam_gnome_keyring` and all.
+      # So we have to run before the entire include; its position relative to
+      # rules _inside_ `login` cannot be expressed from here. We derive the order
+      # from the include so that evaluation fails loudly, rather than the keyring
+      # silently staying locked, if upstream restructures the stack again.
+      order = config.security.pam.services.greetd.rules.session.login.order - 100;
       control = "optional";
       modulePath = "${pkgs.pam_fde_boot_pw}/lib/security/pam_fde_boot_pw.so";
       args = [ "inject_for=gkr" ];
